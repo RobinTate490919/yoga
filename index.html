@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ヨガ呼吸法トレーニング</title>
+    <style>
+        :root {
+            --bg-color: #f0fdf4; /* 明るい薄緑 */
+            --accent-color: #4ade80;
+            --text-color: #166534;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #container {
+            text-align: center;
+            width: 90%;
+        }
+
+        #status {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+            height: 3rem;
+        }
+
+        #counter {
+            font-size: 10rem;
+            font-weight: bold;
+            margin: 20px 0;
+            line-height: 1;
+        }
+
+        #reps {
+            font-size: 1.5rem;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* 呼吸に合わせたアニメーション */
+        .inhale { color: #22c55e; transform: scale(1.1); transition: 3s linear; }
+        .hold { color: #f59e0b; }
+        .exhale { color: #3b82f6; transform: scale(1.0); transition: 6s linear; }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <div id="start-screen">
+            <h1>ヨガ呼吸法</h1>
+            <p>3秒吸う - 3秒止める - 6秒吐く<br>（12回繰り返します）</p>
+            <button id="start-btn">トレーニング開始</button>
+        </div>
+
+        <div id="training-screen" class="hidden">
+            <div id="status">準備中...</div>
+            <div id="counter">0</div>
+            <div id="reps">回数: 0 / 12</div>
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const startScreen = document.getElementById('start-screen');
+        const trainingScreen = document.getElementById('training-screen');
+        const statusText = document.getElementById('status');
+        const counterText = document.getElementById('counter');
+        const repsText = document.getElementById('reps');
+
+        const synth = window.speechSynthesis;
+        const TOTAL_REPS = 12;
+
+        // 音声読み上げ関数
+        function speak(text) {
+            const uttr = new SpeechSynthesisUtterance(text);
+            uttr.lang = 'ja-JP';
+            uttr.rate = 1.0;
+            synth.speak(uttr);
+        }
+
+        // タイマー用のスリープ関数
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // メインのトレーニング処理
+        async function startTraining() {
+            startScreen.classList.add('hidden');
+            trainingScreen.classList.remove('hidden');
+
+            speak("トレーニングを始めます");
+            await sleep(3000);
+
+            for (let i = 1; i <= TOTAL_REPS; i++) {
+                repsText.innerText = `回数: ${i} / ${TOTAL_REPS}`;
+
+                // 1. 吸う (3秒)
+                statusText.innerText = "息を吸って";
+                speak("すって");
+                for (let c = 1; c <= 3; c++) {
+                    counterText.innerText = c;
+                    await sleep(1000);
+                }
+
+                // 2. 止める (3秒)
+                statusText.innerText = "息をとめて";
+                //speak("とめて");
+                for (let c = 1; c <= 3; c++) {
+                    counterText.innerText = c;
+                    await sleep(1000);
+                }
+
+                // 3. 吐く (6秒)
+                statusText.innerText = "息を吐いて";
+                //speak("はいて");
+                for (let c = 1; c <= 6; c++) {
+                    counterText.innerText = c;
+                    await sleep(1000);
+                }
+            }
+
+            // 終了
+            statusText.innerText = "お疲れ様でした";
+            counterText.innerText = "✓";
+            speak("しゅうりょうです")
+            
+            await sleep(5000);
+            location.reload(); // 最初に戻る
+        }
+
+        startBtn.addEventListener('click', () => {
+            // iOS等での音声再生制限を解除するため空の音声を一度再生
+            speak("");
+            startTraining();
+        });
+    </script>
+</body>
+</html>
